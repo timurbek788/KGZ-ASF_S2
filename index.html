@@ -1,0 +1,725 @@
+<!DOCTYPE html> 
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовая панель дорожного строительства — Сценарий №2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #3b82f6;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge.success {
+            background: #10b981;
+        }
+
+        .scenario-grid {
+            margin-top: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .scenario-card {
+            background: linear-gradient(135deg, #020617 0%, #111827 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .scenario-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #e5e7eb;
+        }
+
+        .scenario-conditions {
+            list-style: none;
+            padding-left: 0;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .scenario-conditions li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* ===== компактные KPI-карточки ===== */
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+        }
+
+        .kpi-label {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.15rem;
+            line-height: 1.2;
+        }
+
+        .kpi-subtext {
+            color: #64748b;
+            font-size: 0.75rem;
+            margin-top: 2px;
+        }
+
+        .kpi-positive {
+            color: #10b981;
+        }
+
+        .kpi-info {
+            color: #3b82f6;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-value {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛣️ Финансовая панель дорожного строительства</h1>
+            <div class="subtitle">
+                <span>Сценарий №2 – Реальные условия (динамическая модель)</span>
+                <span class="badge">под ключ</span>
+                <span class="badge success">Активен</span>
+            </div>
+        </header>
+
+        <!-- 1-й дашборд: ключевые точки для инвестора -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Срок возврата инвестору</div>
+                <div class="kpi-value kpi-positive" id="paybackDaysValue"></div>
+                <div class="kpi-subtext">Инвестор возвращает $300,000</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Длительность проекта</div>
+                <div class="kpi-value" id="projectDurationValue"></div>
+                <div class="kpi-subtext">От начала проекта до 05.11.2026</div>
+            </div>
+        </div>
+
+        <!-- 2-й дашборд: модуль общей выручки / расходы / остатка -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">СТАРТОВЫЙ КАПИТАЛ</div>
+                <div class="kpi-value kpi-positive">$300,000</div>
+                <div class="kpi-subtext">Сценарий №2</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">ОБЩАЯ ВЫРУЧКА</div>
+                <div class="kpi-value kpi-positive" id="totalRevenueValue2"></div>
+                <div class="kpi-subtext">Сумма «Поступление от заказчика»</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">РАСХОДЫ</div>
+                <div class="kpi-value" id="totalExpensesValue2"></div>
+                <div class="kpi-subtext">Сумма графы «Расходы»</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">ИТОГОВЫЙ ОСТАТОК</div>
+                <div class="kpi-value kpi-info" id="finalBalanceValue2"></div>
+                <div class="kpi-subtext">Остаток на 05.11.2026</div>
+            </div>
+        </div>
+
+        <!-- 3-й дашборд: параметры сценария -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">СЕБЕСТОИМОСТЬ 1.2 КМ</div>
+                <div class="kpi-value">$290,000</div>
+                <div class="kpi-subtext">По модели</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">НАЦЕНКА</div>
+                <div class="kpi-value kpi-positive">29%</div>
+                <div class="kpi-subtext">Сценарий №2</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">БАЗОВАЯ ДЛИНА</div>
+                <div class="kpi-value kpi-info">1.2 км</div>
+                <div class="kpi-subtext">Расчётная длина</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">НОРМА: ПРОИЗВОДИТЕЛЬНОСТЬ</div>
+                <div class="kpi-value">0.10</div>
+                <div class="kpi-subtext">км/день (мин.)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">НОРМА: ДНИ ДО СДАЧИ</div>
+                <div class="kpi-value">10</div>
+                <div class="kpi-subtext">календарных дней</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">НОРМА: ДНИ ДО ОПЛАТЫ</div>
+                <div class="kpi-value">7</div>
+                <div class="kpi-subtext">после сдачи</div>
+            </div>
+        </div>
+
+        <!-- Графики -->
+        <div class="chart-grid">
+            <div class="chart-card">
+                <div class="chart-title">💰 Анализ денежного потока</div>
+                <div class="chart-container">
+                    <canvas id="cashFlowChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">🏦 Рабочий капитал проекта (капитализация прибыли)</div>
+                <div class="chart-container">
+                    <canvas id="projectWorkingCapitalChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card full-width">
+                <div class="chart-title">🚧 Кумулятивный прогресс строительства</div>
+                <div class="chart-container">
+                    <canvas id="cumulativeProgressChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Условия сценария — после всех дашбордов -->
+        <div class="scenario-grid">
+            <div class="scenario-card">
+                <div class="scenario-title">Условия</div>
+                <ul class="scenario-conditions">
+                    <li>• Количество бригад — динамическое</li>
+                    <li>• Объект принимается по мере готовности (динамически)</li>
+                    <li>• Оплата поступает по мере сдачи соответствующих участков</li>
+                    <li>• Под ключ: подготовка основания, укладка щебня, первый слой асфальта, бордюр, второй слой асфальта</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Табличные данные 1-в-1 с предоставленной таблицей
+        const data = [
+            {
+                date: '10.01.2026',
+                projectDay: 1,
+                workingCapital: 300000,
+                payment: 0,
+                expenses: 0,
+                balance: 300000,
+                dailyVolume: 0.00,
+                cumulative: 0.00,
+                resourceSet: 0,
+                workDays: 0,
+                daysToDelivery: 0,
+                daysToPayment: 0
+            },
+            {
+                date: '10.01.2026',
+                projectDay: 1,
+                workingCapital: 0,
+                payment: 0,
+                expenses: 300000,
+                balance: 0,
+                dailyVolume: 1.24,
+                cumulative: 1.24,
+                resourceSet: 1,
+                workDays: 12,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '08.02.2026',
+                projectDay: 30,
+                workingCapital: 0,
+                payment: 387000,
+                expenses: 387000,
+                balance: 0,
+                dailyVolume: 1.60,
+                cumulative: 2.83,
+                resourceSet: 2,
+                workDays: 8,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '05.03.2026',
+                projectDay: 55,
+                workingCapital: -300000,
+                payment: 499230,
+                expenses: 199230,
+                balance: 0,
+                dailyVolume: 0.83,
+                cumulative: 3.66,
+                resourceSet: 1,
+                workDays: 8,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '30.03.2026',
+                projectDay: 81,
+                workingCapital: 0,
+                payment: 257007,
+                expenses: 257007,
+                balance: 0,
+                dailyVolume: 1.07,
+                cumulative: 4.73,
+                resourceSet: 2,
+                workDays: 5,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '21.04.2026',
+                projectDay: 103,
+                workingCapital: 0,
+                payment: 331539,
+                expenses: 331539,
+                balance: 0,
+                dailyVolume: 1.37,
+                cumulative: 6.10,
+                resourceSet: 2,
+                workDays: 7,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '15.05.2026',
+                projectDay: 127,
+                workingCapital: 0,
+                payment: 427685,
+                expenses: 427685,
+                balance: 0,
+                dailyVolume: 1.76,
+                cumulative: 7.86,
+                resourceSet: 2,
+                workDays: 9,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '10.06.2026',
+                projectDay: 153,
+                workingCapital: 0,
+                payment: 551713,
+                expenses: 551713,
+                balance: 0,
+                dailyVolume: 2.28,
+                cumulative: 10.14,
+                resourceSet: 2,
+                workDays: 11,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '09.07.2026',
+                projectDay: 181,
+                workingCapital: 0,
+                payment: 711710,
+                expenses: 711710,
+                balance: 0,
+                dailyVolume: 2.94,
+                cumulative: 13.08,
+                resourceSet: 3,
+                workDays: 10,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '04.08.2026',
+                projectDay: 208,
+                workingCapital: 0,
+                payment: 918106,
+                expenses: 918106,
+                balance: 0,
+                dailyVolume: 3.80,
+                cumulative: 16.88,
+                resourceSet: 3,
+                workDays: 13,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '03.09.2026',
+                projectDay: 238,
+                workingCapital: 0,
+                payment: 1184357,
+                expenses: 1184357,
+                balance: 0,
+                dailyVolume: 4.90,
+                cumulative: 21.78,
+                resourceSet: 3,
+                workDays: 16,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '06.10.2026',
+                projectDay: 271,
+                workingCapital: 0,
+                payment: 1527821,
+                expenses: 294833,
+                balance: 1232987,
+                dailyVolume: 1.22,
+                cumulative: 23.00,
+                resourceSet: 1,
+                workDays: 12,
+                daysToDelivery: 10,
+                daysToPayment: 7
+            },
+            {
+                date: '05.11.2026',
+                projectDay: 300,
+                workingCapital: 0,
+                payment: 380335,
+                expenses: 0,
+                balance: 1613322,
+                dailyVolume: 0.00,
+                cumulative: 23.00,
+                resourceSet: 0,
+                workDays: 0,
+                daysToDelivery: 0,
+                daysToPayment: 0
+            }
+        ];
+
+        const projectStartStr = '10.01.2026';
+
+        function parseDate(str) {
+            const parts = str.split('.');
+            return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+        }
+
+        const projectStartDate = parseDate(projectStartStr);
+        const projectEndDate = parseDate(data[data.length - 1].date);
+        const msPerDay = 1000 * 60 * 60 * 24;
+
+        // Срок возврата инвестору: первая строка, где ввод оборотного капитала отрицательный (-300 000)
+        const investorExitRow = data.find(d => d.workingCapital < 0);
+        const investorExitDate = investorExitRow ? parseDate(investorExitRow.date) : projectStartDate;
+        const paybackDays = Math.round((investorExitDate - projectStartDate) / msPerDay);
+
+        // Длительность проекта
+        const projectDurationDays = Math.round((projectEndDate - projectStartDate) / msPerDay);
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('ru-RU', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0
+            }).format(value);
+        }
+
+        // Общая выручка, расходы, итоговый остаток
+        const totalRevenue2 = data.reduce((sum, row) => sum + row.payment, 0);
+        const totalExpenses2 = data.reduce((sum, row) => sum + row.expenses, 0);
+        const finalBalance2 = data[data.length - 1].balance;
+
+        document.getElementById('paybackDaysValue').textContent = paybackDays + ' дней';
+        document.getElementById('projectDurationValue').textContent = projectDurationDays + ' дней';
+        document.getElementById('totalRevenueValue2').textContent = formatCurrency(totalRevenue2);
+        document.getElementById('totalExpensesValue2').textContent = formatCurrency(totalExpenses2);
+        document.getElementById('finalBalanceValue2').textContent = formatCurrency(finalBalance2);
+
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.1)';
+
+        const labels = data.map(d => d.date);
+
+        // 💰 Денежный поток + движения инвестора
+        const investorFlows = data.map(d => d.workingCapital); // +300k ввод, -300k возврат, остальное 0
+
+        new Chart(document.getElementById('cashFlowChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Поступления',
+                        data: data.map(d => d.payment),
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Расходы',
+                        data: data.map(d => d.expenses),
+                        backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Инвестиции инвестора',
+                        data: investorFlows,
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' +
+                                    formatCurrency(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function(value) {
+                                return formatCurrency(value);
+                            }
+                        },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxRotation: 45, minRotation: 45 }
+                    }
+                }
+            }
+        });
+
+        // 🏦 Рабочий капитал проекта (капитализация прибыли) — накопительный оборот (как в предыдущей версии)
+        const projectWorkingCapital = [];
+        let turnover = 0;
+        for (const row of data) {
+            turnover += row.payment;
+            projectWorkingCapital.push(turnover);
+        }
+
+        new Chart(document.getElementById('projectWorkingCapitalChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Оборотный капитал (накопительно)',
+                    data: projectWorkingCapital,
+                    borderColor: 'rgba(34, 197, 94, 1)',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Оборот: ' +
+                                    formatCurrency(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return formatCurrency(value);
+                            }
+                        },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxRotation: 45, minRotation: 45 }
+                    }
+                }
+            }
+        });
+
+        // 🚧 Кумулятивный прогресс строительства (состояние на начало каждой даты)
+        const cumulativeLabels = data.map(d => d.date);
+        const cumulativeValues = [];
+        for (let i = 0; i < data.length; i++) {
+            if (i === 0) {
+                cumulativeValues.push(0.0);
+            } else {
+                cumulativeValues.push(data[i - 1].cumulative);
+            }
+        }
+
+        new Chart(document.getElementById('cumulativeProgressChart'), {
+            type: 'line',
+            data: {
+                labels: cumulativeLabels,
+                datasets: [{
+                    label: 'Кумулятивная дистанция (км)',
+                    data: cumulativeValues,
+                    borderColor: 'rgba(168, 85, 247, 1)',
+                    backgroundColor: 'rgba(168, 85, 247, 0.2)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: 'rgba(168, 85, 247, 1)',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y.toFixed(2) + ' км';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toFixed(2) + ' км';
+                            }
+                        },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxRotation: 45, minRotation: 45 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
